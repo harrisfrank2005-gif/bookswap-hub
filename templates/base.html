@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BookSwap Hub{% endblock %} | Student Housing Exchange</title>
+  <script>try{var t=localStorage.getItem("bx-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="{% url 'book_list' %}"><span class="brand-logo">&#128214;</span> BookSwap Hub</a>
+      <nav class="nav-links">
+        <a href="{% url 'book_list' %}" class="{% if request.resolver_match.url_name == 'book_list' %}active{% endif %}">Browse</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">My shelf</a>
+          <a href="{% url 'book_create' %}" class="btn btn-primary btn-sm">+ List a book</a>
+          <a href="{% url 'profile' %}" class="user-chip">
+            {% if user.profile.image %}<img src="{{ user.profile.image.url }}" alt="" class="avatar avatar-sm">
+            {% else %}<span class="avatar avatar-sm avatar-fallback">{{ user.username|slice:":1"|upper }}</span>{% endif %}
+            {{ user.username }}
+          </a>
+          <form method="post" action="{% url 'logout' %}" class="inline-form">{% csrf_token %}<button type="submit" class="btn-link">Logout</button></form>
+        {% else %}
+          <a href="{% url 'login' %}">Login</a>
+          <a href="{% url 'signup' %}" class="btn btn-primary btn-sm">Join</a>
+        {% endif %}
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode">&#127769;</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer"><div class="container">BookSwap Hub &middot; a peer-to-peer study resource exchange for our student housing complex</div></footer>
+  <script src="{% static 'js/validation.js' %}"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

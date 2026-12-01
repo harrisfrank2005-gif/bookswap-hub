@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} book{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ action }} a book</h1>
+  <form method="post" novalidate data-validate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="btn btn-primary">{{ action }} listing</button>
+    <a class="btn" href="{% if book %}{{ book.get_absolute_url }}{% else %}{% url 'book_list' %}{% endif %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

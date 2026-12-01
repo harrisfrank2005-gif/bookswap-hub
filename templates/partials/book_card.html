@@ -1,0 +1,20 @@
+<article class="book-card" style="animation-delay: {{ delay }}ms">
+  <a class="cover" href="{{ book.get_absolute_url }}" style="--hue: {{ book.cover_hue }}" aria-label="{{ book.title }}">
+    <span class="cover-cat">{{ book.get_category_display }}</span>
+    <strong>{{ book.title|truncatechars:56 }}</strong>
+    <em>{{ book.author|truncatechars:34 }}</em>
+    <span class="cover-ed">Ed. {{ book.edition }}</span>
+  </a>
+  <div class="info">
+    <div class="badges">{% include "partials/status_badge.html" %}<span class="badge badge-type">{{ book.get_listing_type_display }}</span></div>
+    <p class="muted small">{{ book.subject }} &middot; {{ book.copies }} cop{{ book.copies|pluralize:"y,ies" }}</p>
+    <p class="small">listed by <b>{{ book.owner.username }}</b></p>
+    <div class="actions">
+      <a class="btn btn-sm btn-primary" href="{{ book.get_absolute_url }}">View</a>
+      {% if book.owner_id == user.id or user.is_staff %}
+        <a class="btn btn-sm" href="{% url 'book_update' book.pk %}">Edit</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'book_delete' book.pk %}">Delete</a>
+      {% endif %}
+    </div>
+  </div>
+</article>

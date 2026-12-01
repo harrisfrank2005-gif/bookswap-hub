@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Delete listing{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Delete this listing?</h1>
+  <p>&ldquo;<strong>{{ book.title }}</strong>&rdquo; and all its requests will be removed. This can't be undone.</p>
+  <form method="post">{% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a class="btn" href="{{ book.get_absolute_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

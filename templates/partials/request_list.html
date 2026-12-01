@@ -1,0 +1,23 @@
+<ul class="req-list">
+{% for r in reqs %}
+  <li>
+    <div>
+      <b>{% if mode == "incoming" %}{{ r.requester.username }}{% else %}{{ r.book.title }}{% endif %}</b>
+      <span class="badge req-{{ r.status }}">{{ r.get_status_display }}</span>
+      <span class="badge badge-type">{{ r.get_kind_display }}</span>
+      <p class="small muted">until {{ r.needed_until|date:"d M Y" }}{% if r.swap_offer %} &middot; offers: {{ r.swap_offer }}{% endif %}</p>
+      <p class="small">&ldquo;{{ r.message }}&rdquo;</p>
+    </div>
+    {% if r.status == "pending" %}
+    <div class="actions">
+      {% if mode == "incoming" %}
+        <form method="post" action="{% url 'request_action' r.pk 'accept' %}">{% csrf_token %}<button class="btn btn-sm btn-accent" type="submit">Accept</button></form>
+        <form method="post" action="{% url 'request_action' r.pk 'decline' %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Decline</button></form>
+      {% else %}
+        <form method="post" action="{% url 'request_action' r.pk 'cancel' %}">{% csrf_token %}<button class="btn btn-sm" type="submit">Cancel</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </li>
+{% empty %}<li class="muted">Nothing here yet.</li>{% endfor %}
+</ul>

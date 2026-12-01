@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My shelf{% endblock %}
+{% block content %}
+<h1>My shelf</h1>
+<div class="two-col">
+  <div class="card">
+    <h2>My listings ({{ my_books.count }})</h2>
+    <ul class="req-list">
+      {% for book in my_books %}
+      <li>
+        <div><a href="{{ book.get_absolute_url }}"><b>{{ book.title }}</b></a> {% include "partials/status_badge.html" %}</div>
+        <div class="actions">
+          <a class="btn btn-sm" href="{% url 'book_update' book.pk %}">Edit</a>
+          {% if book.status != "available" %}<form method="post" action="{% url 'book_set_status' book.pk 'available' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'dashboard' %}"><button class="btn btn-sm btn-accent" type="submit">Mark returned</button></form>{% endif %}
+        </div>
+      </li>
+      {% empty %}<li class="muted">You haven't listed any books. <a href="{% url 'book_create' %}">List your first book</a>.</li>{% endfor %}
+    </ul>
+  </div>
+  <div>
+    <div class="card"><h2>Requests I received</h2>{% include "partials/request_list.html" with reqs=incoming mode="incoming" %}</div>
+    <div class="card mt"><h2>Requests I sent</h2>{% include "partials/request_list.html" with reqs=outgoing mode="outgoing" %}</div>
+  </div>
+</div>
+{% endblock %}

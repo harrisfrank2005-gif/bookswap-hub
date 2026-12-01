@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Browse books{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Borrow knowledge. Lend wisdom.</h1>
+    <p>Textbooks, reference manuals and exam guides shared between residents — borrow a copy for the semester or swap one of yours.</p>
+    <a class="btn btn-light" href="{% url 'book_create' %}">+ List a book</a>
+    <div class="stats">
+      <div class="stat"><b>{{ stats.total }}</b><span>books on the shelf</span></div>
+      <div class="stat"><b>{{ stats.available }}</b><span>available now</span></div>
+      <div class="stat"><b>{{ stats.lenders }}</b><span>neighbours sharing</span></div>
+    </div>
+  </div>
+  <div class="hero-shelf" aria-hidden="true"><i style="--h:150px;--c:#c0392b"></i><i style="--h:120px;--c:#d4a017"></i><i style="--h:170px;--c:#1f6f5c"></i><i style="--h:135px;--c:#34495e"></i><i style="--h:160px;--c:#8e44ad"></i><i style="--h:125px;--c:#e67e22"></i></div>
+</section>
+
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search title, author, subject or ISBN">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <select name="type">
+    <option value="">Lend &amp; swap</option>
+    {% for value, label in types %}<option value="{{ value }}" {% if ltype == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+<div class="chips">
+  <a class="chip {% if not category %}active{% endif %}" href="?{{ chip_qs }}">All</a>
+  {% for value, label in categories %}
+    <a class="chip {% if category == value %}active{% endif %}" href="?category={{ value }}{% if chip_qs %}&{{ chip_qs }}{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if page_obj.object_list %}
+  <div class="book-grid">
+    {% for book in page_obj %}{% widthratio forloop.counter0 1 80 as delay %}{% include "partials/book_card.html" %}{% endfor %}
+  </div>
+  {% include "partials/pagination.html" %}
+{% else %}
+  <div class="card center"><h2>No books match your search.</h2><p class="muted">Try clearing a filter, or <a href="{% url 'book_create' %}">list the first one</a>.</p></div>
+{% endif %}
+{% endblock %}

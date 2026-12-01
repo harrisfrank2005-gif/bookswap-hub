@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>My profile</h1>
+  <div class="profile-head">
+    {% if profile.image %}<img src="{{ profile.image.url }}" alt="Profile image" class="avatar avatar-lg">
+    {% else %}<span class="avatar avatar-lg avatar-fallback">{{ user.username|slice:":1"|upper }}</span>{% endif %}
+    <div><h2>{{ user.username }}</h2><p class="muted">{{ user.email }}</p><p class="muted">{{ user.books.count }} book{{ user.books.count|pluralize }} listed &middot; <a href="{% url 'dashboard' %}">open my shelf</a></p></div>
+  </div>
+  <form method="post" enctype="multipart/form-data" novalidate data-validate>
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button type="submit" class="btn btn-primary">{% if profile.image %}Replace avatar{% else %}Upload avatar{% endif %}</button>
+  </form>
+  {% if profile.image %}<form method="post" action="{% url 'remove_profile_image' %}" class="mt">{% csrf_token %}<button type="submit" class="btn btn-danger btn-sm">Remove avatar</button></form>{% endif %}
+</div>
+{% endblock %}

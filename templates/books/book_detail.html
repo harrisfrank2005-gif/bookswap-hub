@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <div class="cover cover-lg" style="--hue: {{ book.cover_hue }}">
+    <span class="cover-cat">{{ book.get_category_display }}</span>
+    <strong>{{ book.title }}</strong><em>{{ book.author }}</em><span class="cover-ed">Edition {{ book.edition }}</span>
+  </div>
+  <div class="card">
+    <div class="badges">{% include "partials/status_badge.html" %}<span class="badge badge-type">{{ book.get_listing_type_display }}</span><span class="badge badge-cond">{{ book.get_condition_display }}</span></div>
+    <h1>{{ book.title }}</h1>
+    <p class="muted">by {{ book.author }}</p>
+    <table class="details">
+      <tr><th>ISBN</th><td>{{ book.isbn_display }}</td></tr>
+      <tr><th>Edition</th><td>{{ book.edition }}</td></tr>
+      <tr><th>Copies</th><td>{{ book.copies }}</td></tr>
+      <tr><th>Subject</th><td>{{ book.subject }}</td></tr>
+      <tr><th>Listed by</th><td>{{ book.owner.username }} &middot; {{ book.created_at|date:"d M Y" }}</td></tr>
+    </table>
+    {% if book.description %}<p>{{ book.description|linebreaksbr }}</p>{% endif %}
+
+    {% if book.owner_id == user.id or user.is_staff %}
+      <div class="owner-bar">
+        <b>Owner controls</b>
+        <div class="actions">
+          <a class="btn btn-sm btn-primary" href="{% url 'book_update' book.pk %}">Edit</a>
+          <a class="btn btn-sm btn-danger" href="{% url 'book_delete' book.pk %}">Delete</a>
+          {% for value, label in book.status_choices %}
+            {% if value != book.status %}
+            <form method="post" action="{% url 'book_set_status' book.pk value %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm" type="submit">Mark {{ label|lower }}</button></form>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if request_form %}
+<div class="card mt">
+  <h2>Request this book</h2>
+  {% if my_pending %}
+    <div class="alert alert-info">You have a pending request for this book.
+      <form method="post" action="{% url 'request_action' my_pending.pk 'cancel' %}" class="inline-form">{% csrf_token %}<button class="btn btn-sm" type="submit">Cancel request</button></form></div>
+  {% elif not book.is_available %}
+    <div class="alert alert-warning">This book is {{ book.get_status_display|lower }} right now, so it can't be requested.</div>
+  {% else %}
+    <form method="post" action="{% url 'request_create' book.pk %}" novalidate data-validate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" with form=request_form %}
+      <button class="btn btn-primary" type="submit">Send request</button>
+    </form>
+  {% endif %}
+</div>
+{% elif not user.is_authenticated %}
+<div class="card mt center"><a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path }}">Login to request this book</a></div>
+{% endif %}
+
+{% if incoming is not None and incoming %}
+<div class="card mt">
+  <h2>Requests for this book</h2>
+  {% include "partials/request_list.html" with reqs=incoming mode="incoming" %}
+</div>
+{% endif %}
+<p class="mt"><a href="{% url 'book_list' %}">&larr; Back to catalog</a></p>
+{% endblock %}
